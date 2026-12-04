@@ -168,7 +168,7 @@ function statistics(data) {
     metric("Followers", compactNumber(values.followers), "Current public profile count"),
     metric("Dominant language", values.dominantLanguage || "—", "Most common primary language"),
     metric("Language diversity", `${values.languageDiversityPercent}%`, "Normalized primary-language entropy"),
-    metric("Recently active", compactNumber(values.activeRepositories), "Non-archived repos pushed in 12 months"),
+    metric("Recently pushed", compactNumber(values.activeRepositories), "Non-fork, non-archived repos · 365 days"),
     metric("Account age", `${values.accountAgeYears} yrs`, "Based on public account creation date")
   );
   return grid;
@@ -238,7 +238,7 @@ function repoCard(repo) {
   return card;
 }
 
-function repositoriesPanel(data) {
+function repositoriesPanel(data, expanded = false) {
   const card = panel("PROJECT PORTFOLIO", "Repository intelligence", "Popularity and recency signals from public repository metadata.", true);
   const controls = el("div", "repo-controls");
   const coverage = data.coverage;
@@ -250,18 +250,49 @@ function repositoriesPanel(data) {
   sort.append(starButton, updatedButton);
   controls.append(sort);
   const grid = el("div", "repo-grid");
+  const filters = el("div", "v2-filters");
+  const search = el("input", "v2-search");
+  search.type = "search";
+  search.placeholder = "Search repositories…";
+  search.setAttribute("aria-label", "Search repositories");
+  const scope = el("select", "v2-select");
+  scope.setAttribute("aria-label", "Filter repositories");
+  for (const [value, label] of [["all","All repositories"],["owned","Non-fork"],["fork","Forked"],["archived","Archived"]]) {
+    const option = el("option", "", label);
+    option.value = value;
+    scope.append(option);
+  }
+  const count = el("span", "coverage-line");
+  const more = el("button", "button button-secondary", "Show more");
+  more.type = "button";
+  let limit = expanded ? 24 : 6;
+  let currentSort = "stars";
   function draw(by) {
-    const repos = [...data.repositories].sort(by === "updated" ? (a, b) => Date.parse(b.updatedAt || 0) - Date.parse(a.updatedAt || 0) : (a, b) => b.stars - a.stars).slice(0, 6);
+    currentSort = by;
+    const query = search.value.trim().toLowerCase();
+    const repos = [...data.repositories].filter(repo => {
+      const matchesScope = scope.value === "all" || (scope.value === "owned" && !repo.fork) || (scope.value === "fork" && repo.fork) || (scope.value === "archived" && repo.archived);
+      return matchesScope && (!query || [repo.name, repo.description, repo.language, ...(repo.topics || [])].some(v => String(v || "").toLowerCase().includes(query)));
+    }).sort(by === "updated" ? (a, b) => Date.parse(b.updatedAt || 0) - Date.parse(a.updatedAt || 0) : (a, b) => b.stars - a.stars);
+    count.textContent = "Showing " + Math.min(limit, repos.length) + " of " + repos.length + " matching repositories";
+    more.hidden = repos.length <= limit;
     grid.replaceChildren();
     if (!repos.length) grid.append(el("div", "repo-empty", "No public repositories were returned."));
-    for (const repo of repos) grid.append(repoCard(repo));
+    for (const repo of repos.slice(0, limit)) grid.append(repoCard(repo));
     starButton.classList.toggle("is-active", by === "stars");
     updatedButton.classList.toggle("is-active", by === "updated");
   }
   starButton.addEventListener("click", () => draw("stars"));
   updatedButton.addEventListener("click", () => draw("updated"));
+  search.addEventListener("input", () => { limit = 24; draw(currentSort); });
+  scope.addEventListener("change", () => { limit = 24; draw(currentSort); });
+  more.addEventListener("click", () => { limit += 24; draw(currentSort); });
+  filters.append(search, scope, count);
   draw("stars");
-  card.append(controls, grid);
+  card.append(controls);
+  if (expanded) card.append(filters);
+  card.append(grid);
+  if (expanded) card.append(more);
   if (!coverage.complete) {
     const notice = el("div", "data-notice");
     const reason = coverage.capped
@@ -331,7 +362,7 @@ function portfolioSignalsPanel(data) {
   ];
   for (const [label, value] of rows) {
     const item = el("div", "metadata-item");
-    item.append(el("span", "metadata-label", label), el("strong", "metadata-value", `${value} / ${signals.ownedRepositories}`));
+    item.append(el("span", "metadata-label", label), el("strong", "metadata-value", `${value} / ${label === "Forked projects" ? data.coverage.fetched : signals.ownedRepositories}`));
     grid.append(item);
   }
   card.append(grid, el("p", "chart-note", `${signals.distinctTopics} distinct repository topics across non-fork projects. Counts are limited to retrieved repositories.`));
@@ -339,8 +370,8 @@ function portfolioSignalsPanel(data) {
 }
 
 function techEvolutionPanel(data) {
-  const card = panel("TECHNOLOGY EVOLUTION", "Portfolio timeline", "Earliest and newest repository dates reveal observed portfolio changes, not technology adoption dates.", true);
-  const repos = [...data.repositories].filter((repo) => repo.createdAt).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  const card = panel("TECHNOLOGY EVOLUTION", "Portfolio timeline", "Earlier and later non-fork repositories by creation date; not technology adoption dates.", true);
+  const repos = [...data.repositories].filter((repo) => !repo.fork && Number.isFinite(Date.parse(repo.createdAt))).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   const midpoint = Math.ceil(repos.length / 2);
   const groups = [repos.slice(0, midpoint), repos.slice(midpoint)];
   const layout = el("div", "evolution-layout");
@@ -429,15 +460,57 @@ function renderInsights(data) {
   reportRoot.replaceChildren();
   comparisonRoot.replaceChildren();
   activityRoot.replaceChildren();
-  const root = el("article", "report");
-  root.append(reportTopline(data), profileCard(data), statistics(data));
-  const firstRow = el("div", "dashboard-grid");
-  firstRow.append(languagesPanel(data), activityPanel(data));
-  root.append(firstRow);
-  root.append(repositoriesPanel(data));
-  const signals = el("div", "dashboard-grid");
-  signals.append(scorePanel(data), personalityPanel(data), portfolioSignalsPanel(data), techEvolutionPanel(data), aiPanel(data.profile.username));
-  root.append(signals, detailsPanel(data, data.profile.username));
+  const root = el("article", "report insights-v2");
+  root.append(reportTopline(data), profileCard(data));
+  const nav = el("nav", "v2-navigation");
+  nav.setAttribute("aria-label", "Insights report sections");
+  const views = el("div", "v2-views");
+  const entries = [];
+  function addView(label, ...children) {
+    const button = el("button", "v2-nav-button", label);
+    button.type = "button";
+    const view = el("section", "v2-view");
+    view.id = "insights-v2-" + entries.length;
+    view.setAttribute("aria-label", label);
+    button.setAttribute("aria-controls", view.id);
+    view.append(...children);
+    nav.append(button);
+    views.append(view);
+    entries.push({button, view});
+    button.addEventListener("click", () => select(label));
+  }
+  function select(label) {
+    for (const {button, view} of entries) {
+      const active = button.textContent === label;
+      button.setAttribute("aria-pressed", String(active));
+      view.hidden = !active;
+    }
+  }
+  function grid(...children) {
+    const row = el("div", "dashboard-grid");
+    row.append(...children);
+    return row;
+  }
+  const coverage = data.coverage;
+  const coveragePanel = panel("DATA PROVENANCE", "Coverage and limitations", "A snapshot of public GitHub metadata, not a skills assessment.", true);
+  coveragePanel.append(el("p", "chart-note", coverage.fetched + " / " + coverage.reportedPublicTotal + " public repositories retrieved · " + (coverage.complete ? "Complete repository listing" : "Partial repository listing")));
+  coveragePanel.append(el("p", "chart-note", data.activity.limitation), el("p", "chart-note", "Collected " + formatDate(data.collectedAt)));
+  for (const note of data.notes) coveragePanel.append(el("p", "chart-note", note));
+  const maintenance = panel("PUSH RECENCY", "Maintenance signals", "Non-fork, non-archived repositories; pushes are not proof of code quality.");
+  const eligible = data.repositories.filter(r => !r.fork && !r.archived);
+  const snapshot = Date.parse(data.collectedAt);
+  for (const days of [30, 90, 365]) {
+    const n = eligible.filter(r => { const age = snapshot - Date.parse(r.pushedAt); return Number.isFinite(age) && age >= 0 && age <= days * 86400000; }).length;
+    maintenance.append(metric("Last " + days + " days", n + " / " + eligible.length, "Repositories with observed pushes"));
+  }
+  addView("Overview", statistics(data), grid(languagesPanel(data), activityPanel(data)), repositoriesPanel(data), grid(personalityPanel(data), maintenance));
+  addView("Repositories", repositoriesPanel(data, true), portfolioSignalsPanel(data));
+  addView("Technology", languagesPanel(data), techEvolutionPanel(data));
+  addView("Activity", activityPanel(data));
+  addView("AI Insights", aiPanel(data.profile.username));
+  addView("Methodology", coveragePanel, scorePanel(data), detailsPanel(data, data.profile.username));
+  select("Overview");
+  root.append(nav, views);
   const notices = el("div", "report-disclaimer");
   notices.textContent = `${data.notes.join(" ")} Data collected ${formatDate(data.collectedAt)}. ${data.source.rateLimitNote}`;
   root.append(notices);
