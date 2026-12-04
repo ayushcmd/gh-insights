@@ -272,6 +272,24 @@ try {
   const catMascot = await request(server, "/images/github-cat-mascot.png");
   assert.equal(catMascot.status, 200, "the transparent cat mascot is served locally");
   assert.match(catMascot.headers["content-type"], /image\/png/);
+  assert.ok(home.text.includes('rel="canonical" href="https://gh-insights.vercel.app/"'));
+  const jsonLd = home.text.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(jsonLd, "structured data exists in the initial HTML");
+  const graph = JSON.parse(jsonLd[1])["@graph"];
+  assert.ok(graph.some(node => node["@type"] === "WebSite" && node.url === "https://gh-insights.vercel.app/"));
+  assert.ok(graph.some(node => node["@type"] === "WebApplication" && node.url === "https://gh-insights.vercel.app/"));
+  const robots = await request(server, "/robots.txt");
+  assert.equal(robots.status, 200);
+  assert.match(robots.headers["content-type"], /text\/plain/);
+  assert.ok(robots.text.includes("Sitemap: https://gh-insights.vercel.app/sitemap.xml"));
+  assert.ok(robots.text.includes("Disallow: /api/"));
+  const sitemap = await request(server, "/sitemap.xml");
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers["content-type"], /application\/xml/);
+  assert.deepEqual([...sitemap.text.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]), ["https://gh-insights.vercel.app/"]);
+  const searchIcon = await request(server, "/images/icon-192.png");
+  assert.equal(searchIcon.status, 200);
+  assert.match(searchIcon.headers["content-type"], /image\/png/);
 
   const routeCases = [
     ["/api/health", "GET", undefined, (result) => {

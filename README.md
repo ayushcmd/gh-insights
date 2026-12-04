@@ -4,6 +4,8 @@
 
 **Explore the story behind any GitHub developer.**
 
+[Open GH Insights](https://gh-insights.vercel.app/) — explore public GitHub profiles, compare developers and track contribution activity.
+
 GH-Insights turns public GitHub profile, repository, language, and activity data into an interactive report. Optional Google Gemini perspectives add context to those signals; they are clearly distinguished from measured statistics.
 
 <p align="center">
