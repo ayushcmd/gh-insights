@@ -109,8 +109,6 @@
 .tech-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .tech-chip { padding: 4px 7px; border: 1px solid var(--line); border-radius: 99px; color: var(--text-soft); font: 9px var(--mono); }
 .evolution-arrow { align-self: center; color: var(--faint); }
-.ai-panel { position: relative; overflow: hidden; }
-.ai-panel::after { position: absolute; top: -76px; right: -56px; width: 175px; height: 175px; border: 1px solid var(--line); border-radius: 50%; content: ''; pointer-events: none; }
 .ai-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 .ai-output { min-height: 35px; margin-top: 14px; padding: 0; color: var(--text-soft); font-size: 11px; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
 .ai-structured { display: grid; gap: 15px; }
@@ -196,7 +194,6 @@
 .comparison-repo-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .comparison-repo-row:last-child { border-bottom: 0; }
 .comparison-repo-row .repo-stars { text-align: right; }
-.compare-verdict { margin-top: 10px; }
 
 /* Activity Tracker */
 .activity-report { animation: rise-in .4s ease both; }

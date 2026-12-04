@@ -172,4 +172,8 @@ Original contributions controlled by the copyright holder are offered under the 
 - [API Documentation](docs/API_DOCUMENTATION.md)
 - [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
 - [Environment Setup](docs/ENVIRONMENT_SETUP.md)
+- [Insights V2](docs/INSIGHTS_V2.md)
+- [Search discoverability](docs/SEO.md)
+- [Contributing](.github/CONTRIBUTING.md)
+- [Support](.github/SUPPORT.md)
 - [Security](SECURITY.md)
