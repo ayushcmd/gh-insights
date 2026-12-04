@@ -63,6 +63,7 @@ try {
   const noActivity = structuredClone(fixture);
   noActivity.activity = { eventCount: 0, eventTypes: [], timeline: [], pagesFetched: 0, capped: false };
   assert.equal(scoreDeveloper(noActivity).components.find((item) => item.key === "activity").value, null);
+  assert.equal(scoreDeveloper(noActivity).components.find((item) => item.key === "collaboration").value, null);
 
   const realFetch = globalThis.fetch;
   const mockRepo = (id, name, language, isPrivate = false) => ({
@@ -81,11 +82,11 @@ try {
       return new Response(JSON.stringify({ login: "fixture-user", name: "Fixture User", public_repos: 2, followers: 5, following: 1, public_gists: 0, created_at: "2021-01-01T00:00:00Z", updated_at: recent, html_url: "https://github.com/fixture-user", avatar_url: "https://avatars.githubusercontent.com/u/1", bio: null, company: null, location: null, blog: null, hireable: null }), { status: 200, headers: { "content-type": "application/json" } });
     }
     if (url.pathname === "/users/fixture-user/repos") {
-      if (url.searchParams.get("page") === "2") return new Response(JSON.stringify([mockRepo(2, "second", "Rust"), mockRepo(99, "private", "Secret", true)]), { status: 200, headers: { "content-type": "application/json" } });
+      if (url.searchParams.get("page") === "2") return new Response(JSON.stringify([mockRepo(1, "first", "JavaScript"), mockRepo(2, "second", "Rust"), mockRepo(99, "private", "Secret", true)]), { status: 200, headers: { "content-type": "application/json" } });
       return new Response(JSON.stringify([mockRepo(1, "first", "JavaScript")]), { status: 200, headers: { "content-type": "application/json", link: `<${pageTwo}>; rel="next", <${pageTwo}>; rel="last"` } });
     }
     if (url.pathname === "/users/fixture-user/events/public") {
-      return new Response(JSON.stringify([{ type: "PushEvent", created_at: recent }]), { status: 200, headers: { "content-type": "application/json" } });
+      return new Response(JSON.stringify([{ id: "one", type: "PushEvent", created_at: recent }, { id: "one", type: "PushEvent", created_at: recent }]), { status: 200, headers: { "content-type": "application/json" } });
     }
     return new Response("not found", { status: 404 });
   };
