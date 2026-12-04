@@ -1,0 +1,45 @@
+name: Data accuracy report
+description: Report incorrect, misleading or inconsistent developer analytics.
+title: '[Data]: '
+body:
+- type: markdown
+  attributes:
+    value: Search existing issues first. Do not include credentials, private data or security vulnerabilities.
+- type: input
+  id: metric
+  attributes:
+    label: Affected metric or AI statement
+  validations:
+    required: true
+- type: input
+  id: profile
+  attributes:
+    label: Public GitHub username or synthetic example
+  validations:
+    required: true
+- type: textarea
+  id: observed
+  attributes:
+    label: Observed value and report date
+  validations:
+    required: true
+- type: textarea
+  id: expected
+  attributes:
+    label: Expected value and calculation
+    description: Include the denominator, date range and scope where relevant.
+  validations:
+    required: true
+- type: textarea
+  id: source
+  attributes:
+    label: Source evidence
+    description: Public GitHub links, redacted API output or reproducible calculation.
+  validations:
+    required: true
+- type: textarea
+  id: coverage
+  attributes:
+    label: Coverage or API limitations
+  validations:
+    required: false
