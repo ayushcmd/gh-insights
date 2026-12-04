@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest a focused improvement to GH Insights.
+title: '[Feature]: '
+body:
+- type: markdown
+  attributes:
+    value: Search existing issues first. Do not include credentials, private data or security vulnerabilities.
+- type: textarea
+  id: problem
+  attributes:
+    label: Problem or use case
+  validations:
+    required: true
+- type: textarea
+  id: proposal
+  attributes:
+    label: Proposed solution
+  validations:
+    required: true
+- type: textarea
+  id: alternatives
+  attributes:
+    label: Alternatives considered
+  validations:
+    required: false
+- type: textarea
+  id: impact
+  attributes:
+    label: Expected impact and affected views
+  validations:
+    required: false

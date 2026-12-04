@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Support and troubleshooting
+    url: https://github.com/ayushcmd/gh-insights/blob/main/.github/SUPPORT.md
+    about: Check setup instructions and reporting guidance before opening an issue.
+  - name: Security and vulnerability reporting
+    url: https://github.com/ayushcmd/gh-insights/security
+    about: Do not disclose security vulnerabilities or credentials in public issues.

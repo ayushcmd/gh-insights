@@ -1,0 +1,31 @@
+name: Setup or troubleshooting
+description: Ask a project-specific setup, API or deployment question.
+title: '[Help]: '
+body:
+- type: markdown
+  attributes:
+    value: Search existing issues first. Do not include credentials, private data or security vulnerabilities.
+- type: textarea
+  id: goal
+  attributes:
+    label: What are you trying to do?
+  validations:
+    required: true
+- type: textarea
+  id: environment
+  attributes:
+    label: Environment and relevant versions
+  validations:
+    required: true
+- type: textarea
+  id: attempts
+  attributes:
+    label: What have you tried?
+  validations:
+    required: true
+- type: textarea
+  id: error
+  attributes:
+    label: Redacted error or observed behavior
+  validations:
+    required: false
