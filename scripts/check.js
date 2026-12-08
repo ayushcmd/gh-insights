@@ -373,6 +373,17 @@ try {
   assert.doesNotMatch(browserCode, /\.innerHTML\s*=|insertAdjacentHTML\s*\(/);
   assert.doesNotMatch(browserCode, /GEMINI_API_KEY|GITHUB_TOKEN/);
   const styles = ["public/css/main.css", "public/css/dashboard.css", "public/css/responsive.css", "public/css/redesign.css"].map((file) => readFileSync(file, "utf8")).join("\n");
+  const heroStyles = readFileSync("public/css/redesign.css", "utf8");
+  assert.match(heroStyles, /:root,\s*:root\[data-theme='light'\]\s*\{/, "light theme uses the intended redesign palette");
+  assert.match(heroStyles, /--hero-side-width:\s*clamp\(/, "desktop reserves responsive artwork columns");
+  assert.match(heroStyles, /max-width:\s*min\(960px,\s*calc\(100vw - 2 \* var\(--hero-side-width\) - 32px\)\)/);
+  assert.match(heroStyles, /@media \(max-width: 1100px\)\s*\{[\s\S]*?\.hero-content\s*\{\s*order:\s*-1/);
+  assert.match(heroStyles, /\.hero-art > \.hero-art-left,\s*\.hero-art > \.hero-art-right\s*\{[\s\S]*?position:\s*relative;[\s\S]*?opacity:\s*1;/);
+  assert.doesNotMatch(heroStyles, /\.hero-art-(?:left|right)\s*\{[^}]*?(?:opacity:\s*0?\.[0-9]+|(?:left|right):\s*-\d+px)/, "artwork must not fade or move off-screen");
+  assert.doesNotMatch(heroStyles, /\.search-github-mark\s*\{[^}]*?display:\s*none/, "GitHub icon remains visible on mobile");
+  assert.match(heroStyles, /#activity-form \.button-primary\s*\{\s*grid-column:\s*1 \/ -1/, "long Activity CTA has room on small screens");
+  assert.match(heroStyles, /\.search-form input, \.compare-input-wrap input\s*\{\s*font-size:\s*16px/, "mobile inputs avoid automatic zoom");
+  assert.match(heroStyles, /@media print\s*\{[\s\S]*?\.hero-art, \.constellation\s*\{\s*display:\s*none !important/);
   assert.match(styles, /prefers-reduced-motion/);
   assert.match(styles, /max-width:\s*650px/);
   assert.match(styles, /ai-insight-card/);
