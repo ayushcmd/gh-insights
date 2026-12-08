@@ -1,4 +1,21 @@
-# Security notes
+# Security policy
+
+## Supported versions
+
+Security fixes are intended for the current `main` branch and the latest maintained deployment. Historical commits and independent forks are not maintained as separate support channels. No guaranteed patch or response timeframe is offered.
+
+## Reporting a vulnerability
+
+Please report suspected vulnerabilities privately. Do not open a public issue, discussion or pull request containing exploit details, credentials, personal information or private repository contents.
+
+1. Open the [repository Security tab](https://github.com/ayushcmd/gh-insights/security) and choose **Report a vulnerability** if private vulnerability reporting is enabled.
+2. If the private reporting option is unavailable, use a private contact method published by the [maintainer](https://github.com/ayushcmd), if available. Do not publish exploit details while seeking a contact.
+3. Include the affected version or commit, affected endpoint or feature, a concise description, potential impact, reproducible steps using your own accounts or synthetic data, and redacted evidence. Include a suggested fix if you have one.
+4. Coordinate disclosure with the maintainer where possible. Avoid accessing other users' data, disrupting the service, exhausting shared quotas or testing without authorization.
+
+The maintainer will review reports as availability permits. Private reporting configuration, response times, and any bounty program are not promised by this policy. For vulnerabilities in GitHub, Vercel or Gemini itself, use the relevant provider's security reporting channel.
+
+## Security design notes
 
 ## Secrets and upstream requests
 

@@ -8,4 +8,4 @@ Open an [accessibility report](https://github.com/ayushcmd/gh-insights/issues/ne
 
 ## Contribution priorities
 
-Prefer semantic HTML, visible keyboard focus, accessible names, readable contrast and reduced-motion support. Provide textual alternatives for charts and do not convey meaning by color alone. Check long text, zoom, narrow viewports, and both themes. Record actual verification and remaining barriers in pull requests.
+Prefer semantic HTML, visible keyboard focus, accessible names, readable contrast and reduced-motion support. Provide textual alternatives for charts and do not convey meaning by color alone. Check long text, zoom, narrow viewports, both themes, touch targets and visible focus. Keep decorative mascot and terminal artwork out of the accessibility tree and ensure they never obstruct controls. Check at 320 CSS pixels and with browser zoom; do not claim WCAG conformance without an audit. Record actual verification and remaining barriers in pull requests.

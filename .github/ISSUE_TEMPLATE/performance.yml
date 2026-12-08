@@ -1,0 +1,48 @@
+name: Performance report
+description: Report slow navigation, rendering lag, scrolling stutter or excessive resource use.
+title: '[Performance]: '
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Do not include credentials, private data or security vulnerabilities.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Homepage
+        - Insights
+        - V/S
+        - Activity
+        - API / local server
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: symptoms
+    attributes:
+      label: Observed behavior and expected behavior
+      description: Describe what feels slow and when it happens.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use public usernames or synthetic examples only.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Device, browser and environment
+      description: Include OS, browser version, viewport, theme and network conditions if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional measurements or redacted browser traces
+      description: Include timings, Lighthouse or DevTools results if available. Remove sensitive URLs and identifiers.
+    validations:
+      required: false

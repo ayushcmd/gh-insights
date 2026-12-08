@@ -25,7 +25,9 @@
 - [ ] I added or updated relevant regression tests, where applicable.
 - [ ] I checked affected views and themes; homepage, V/S and Activity regressions are addressed or noted.
 - [ ] Metric definitions, coverage and AI limitations remain accurate, where applicable.
-- [ ] No secrets, private data or unauthorized third-party material are included.
+- [ ] Responsive layouts, keyboard focus and reduced-motion preferences were checked where relevant.
+- [ ] Performance claims are backed by measurements or clearly identified as estimates.
+- [ ] No secrets, private data or unauthorized third-party material are included; applicable license notices are preserved.
 
 ## Known limitations / follow-up
 
